@@ -27,7 +27,15 @@ small 0.9063rem; micro 0.8125rem. Ukuran target sentuh ≥ 44px (tombol min
 
 **Gerak:** satu momen — animasi naik lembut (`rise`, 460ms, cubic-bezier
 0.22, 0.61, 0.21, 1) untuk hero, tanda terima, dan transisi langkah wizard.
-Hormati `prefers-reduced-motion`.
+Kontrol memakai ease-out quint `--ease-settle` (tanpa pantulan). Hormati
+`prefers-reduced-motion`.
+
+**Liquid glass:** diterapkan dengan CSS (bukan WebGL): `backdrop-filter`
+blur+saturate, kilau specular tepi atas (`inset` shadow + gradien atas),
+sapuan kilau saat hover tombol, dan gradien biru berlapis pada tombol primer.
+Kit WebGL `bilalgursen/liquid-glass` sengaja **tidak** dipakai: mensyaratkan
+Tailwind v4 + `@ui-sdk/*` beta, berukuran besar, dan bertentangan dengan
+target performa HP murah serta batas "tanpa animasi berlebihan" PRD §5.2.
 
 **Anti-pattern yang ditolak (craft-floor ban):** tidak ada eyebrow/label di
 atas heading, tidak ada kartu ikon seragam sebagai struktur halaman, tidak ada
