@@ -33,41 +33,7 @@
   }
 }
 
-/* Tagline resmi di bawah judul utama — garis miring biru di kedua sisi */
-.hero-tagline {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: var(--s3);
-  max-width: 560px;
-}
-
-.tagline-line {
-  flex: 0 0 34px;
-  height: 3px;
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--blue-bright), var(--sky));
-  transform: skewX(-24deg);
-}
-
-.hero-tagline .tagline-line:last-child {
-  background: linear-gradient(90deg, var(--sky), var(--blue-bright));
-}
-
-.tagline-text {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 600;
-  font-size: clamp(0.92rem, 0.88rem + 0.25vw, 1.02rem);
-  line-height: 1.5;
-  color: var(--blue-deep);
-}
-
-@media (max-width: 560px) {
-  .tagline-line {
-    flex-basis: 20px;
-  }
-}
+/* Tagline resmi kini berada di topmenu, di bawah nama aplikasi (lihat .brand-tagline). */
 
 .hero h1 {
   font-size: var(--fs-display);

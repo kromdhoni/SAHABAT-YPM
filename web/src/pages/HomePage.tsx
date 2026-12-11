@@ -24,13 +24,6 @@ export default function HomePage() {
             <h1>
               Kamu berhak merasa <em>aman</em> di sekolah.
             </h1>
-            <p className="hero-tagline">
-              <span className="tagline-line" aria-hidden="true" />
-              <span className="tagline-text">
-                Sistem aduan dan harapan anti-bullying terpadu · SMK YPM 14 Sumobito
-              </span>
-              <span className="tagline-line" aria-hidden="true" />
-            </p>
             <p className="lede">
               Jika kamu mengalami, melihat, atau mengetahui tindakan perundungan, ceritakan kepada
               kami. Kamu tidak perlu mencantumkan namamu — laporanmu dijaga, diperiksa, dan

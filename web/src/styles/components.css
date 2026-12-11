@@ -63,15 +63,27 @@
   color: var(--green);
 }
 
-.brand-school {
+/* Tagline resmi di bawah nama aplikasi SAHABAT YPM (topmenu) */
+.brand-tagline {
   display: block;
-  font-family: var(--font-body);
-  font-size: 0.66rem;
+  font-family: var(--font-display);
+  font-style: italic;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--ink-2);
   margin-top: 2px;
+  max-width: 370px;
+}
+
+@media (max-width: 860px) {
+  .brand-tagline {
+    font-size: 0.7rem;
+    max-width: 210px;
+  }
+  .brand-name {
+    font-size: 0.98rem;
+  }
 }
 
 .main-nav {
@@ -213,15 +225,27 @@
   color: var(--green);
 }
 
-.brand-school {
+/* Tagline resmi di bawah nama aplikasi SAHABAT YPM (topmenu) */
+.brand-tagline {
   display: block;
-  font-family: var(--font-body);
-  font-size: 0.66rem;
+  font-family: var(--font-display);
+  font-style: italic;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--ink-2);
   margin-top: 2px;
+  max-width: 370px;
+}
+
+@media (max-width: 860px) {
+  .brand-tagline {
+    font-size: 0.7rem;
+    max-width: 210px;
+  }
+  .brand-name {
+    font-size: 0.98rem;
+  }
 }
 
 .main-nav {

@@ -41,7 +41,9 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               <span className="brand-name">
                 SAHABAT <b>YPM</b>
               </span>
-              <span className="brand-school">SMK YPM 14 Sumobito</span>
+              <span className="brand-tagline">
+                Sistem aduan dan harapan anti-bullying terpadu · SMK YPM 14 Sumobito
+              </span>
             </span>
           </Link>
           <nav className="main-nav" aria-label="Navigasi utama">
