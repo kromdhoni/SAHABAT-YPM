@@ -75,8 +75,8 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
                   <div className="brand-name" style={{ color: "#fff" }}>
                     SAHABAT <b style={{ color: "#7fb8ff" }}>YPM</b>
                   </div>
-                  <div className="brand-school" style={{ color: "var(--ink-on-dark-3)" }}>
-                    SMK YPM 14 Sumobito
+                  <div className="footer-tagline">
+                    Sistem aduan dan harapan anti-bullying terpadu · SMK YPM 14 Sumobito
                   </div>
                 </div>
               </div>
