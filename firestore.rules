@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Semua data kasus hanya dapat diakses oleh Admin SDK di Cloud Functions.
+    // Browser siswa dan dashboard tidak memiliki akses langsung ke dokumen.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "sahabat-ypm",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "install:all": "npm --prefix web install && npm --prefix functions install",
+    "build": "npm --prefix web run build",
+    "deploy": "npm run build && firebase deploy"
+  }
+}

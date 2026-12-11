@@ -1,0 +1,173 @@
+import { useEffect } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { BookOpen, HeartHandshake, LockKeyhole, Search, Send, ShieldCheck, Siren } from "lucide-react";
+import { auth } from "../firebase";
+import { signOut } from "firebase/auth";
+
+export function BrandMark({ size = 40 }: { size?: number }) {
+  return (
+    <span className="brand-mark" style={{ width: size, height: size }} aria-hidden="true">
+      <ShieldCheck size={Math.round(size * 0.58)} strokeWidth={2.2} />
+    </span>
+  );
+}
+
+export function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, [pathname]);
+  return null;
+}
+
+export function PublicShell({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <a className="skip-link" href="#konten-utama">
+        Lompat ke konten utama
+      </a>
+      <header className="site-header">
+        <div className="wrap bar">
+          <Link to="/" className="brand" aria-label="SAHABAT YPM — beranda">
+            <BrandMark />
+            <span>
+              <span className="brand-name">
+                SAHABAT <b>YPM</b>
+              </span>
+              <span className="brand-school">SMK YPM 14 Sumobito</span>
+            </span>
+          </Link>
+          <nav className="main-nav" aria-label="Navigasi utama">
+            <NavLink to="/edukasi">
+              <BookOpen size={17} aria-hidden="true" />
+              <span>Edukasi</span>
+            </NavLink>
+            <NavLink to="/bantuan">
+              <Siren size={17} aria-hidden="true" />
+              <span>Bantuan</span>
+            </NavLink>
+            <NavLink to="/cek-laporan" className="nav-cta">
+              <Search size={17} aria-hidden="true" />
+              <span>Cek laporan</span>
+            </NavLink>
+            <NavLink to="/admin/login" aria-label="Masuk area petugas" title="Masuk area petugas">
+              <LockKeyhole size={17} aria-hidden="true" />
+              <span>Petugas</span>
+            </NavLink>
+          </nav>
+        </div>
+      </header>
+      <main id="konten-utama">{children}</main>
+      <footer className="site-footer on-dark">
+        <div className="wrap">
+          <div className="cols">
+            <div style={{ maxWidth: 340 }}>
+              <div className="row" style={{ gap: 11 }}>
+                <BrandMark size={36} />
+                <div>
+                  <div className="brand-name" style={{ color: "#fff" }}>
+                    SAHABAT <b style={{ color: "#8fc7a8" }}>YPM</b>
+                  </div>
+                  <div className="brand-school" style={{ color: "var(--ink-on-dark-3)" }}>
+                    SMK YPM 14 Sumobito
+                  </div>
+                </div>
+              </div>
+              <p className="micro" style={{ marginTop: 14, lineHeight: 1.7 }}>
+                Ruang aman untuk menyampaikan pengaduan dan harapan. Berani melapor, aman
+                terlindungi.
+              </p>
+            </div>
+            <div>
+              <h3>Layanan</h3>
+              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid" }}>
+                <li>
+                  <Link to="/lapor">
+                    <Send size={14} aria-hidden="true" style={{ marginRight: 7 }} />
+                    Buat laporan
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/cek-laporan">
+                    <Search size={14} aria-hidden="true" style={{ marginRight: 7 }} />
+                    Cek status laporan
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/edukasi">
+                    <BookOpen size={14} aria-hidden="true" style={{ marginRight: 7 }} />
+                    Edukasi anti-bullying
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>Sekolah</h3>
+              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid" }}>
+                <li>
+                  <Link to="/tentang">Tentang SAHABAT YPM</Link>
+                </li>
+                <li>
+                  <Link to="/privasi">Privasi &amp; anonimitas</Link>
+                </li>
+                <li>
+                  <Link to="/bantuan">
+                    <HeartHandshake size={14} aria-hidden="true" style={{ marginRight: 7 }} />
+                    Bantuan segera
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <p className="legal">
+            SAHABAT YPM membantu penanganan laporan sesuai prosedur sekolah — bukan layanan
+            darurat 24 jam. Jika kamu atau temanmu dalam bahaya langsung, segera temui guru,
+            Guru BK, atau orang dewasa tepercaya. Identitas pelapor tidak diwajibkan, dan tidak
+            ada sistem yang dapat menjanjikan anonimitas absolut.
+          </p>
+        </div>
+      </footer>
+    </>
+  );
+}
+
+export function AdminShell({
+  email,
+  role,
+  children,
+}: {
+  email: string;
+  role?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <>
+      <div className="admin-topbar on-dark glass-on-dark">
+        <div className="wrap bar">
+          <Link to="/admin/dashboard" className="ident" style={{ textDecoration: "none" }}>
+            <BrandMark size={34} />
+            <span>
+              <span className="brand-name">SAHABAT YPM</span>
+              <span className="who">Area petugas{role ? ` · ${role}` : ""}</span>
+            </span>
+          </Link>
+          <div className="row" style={{ gap: 10 }}>
+            <span className="micro" style={{ color: "var(--ink-on-dark-3)" }}>
+              {email}
+            </span>
+            <button
+              className="btn btn-on-dark"
+              style={{ minHeight: 44 }}
+              onClick={() => signOut(auth)}
+            >
+              Keluar
+            </button>
+          </div>
+        </div>
+      </div>
+      <main id="konten-utama" className="wrap" style={{ paddingBottom: 40 }}>
+        {children}
+      </main>
+    </>
+  );
+}
