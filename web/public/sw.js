@@ -1,6 +1,6 @@
 /* SAHABAT YPM service worker — cache shell halaman publik, tidak pernah menyimpan API.
    Data laporan dan kode akses TIDAK BOLEH berada dalam cache offline (PRD XII). */
-const VERSION = "sahabat-ypm-v7";
+const VERSION = "sahabat-ypm-v8";
 const SHELL = ["/", "/edukasi", "/tentang", "/privasi", "/bantuan"];
 
 self.addEventListener("install", (event) => {
