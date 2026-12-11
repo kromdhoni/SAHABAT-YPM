@@ -823,6 +823,46 @@
   color: #fff;
 }
 
+/* Sub-navigasi admin: Dashboard · Statistik · Pengaturan */
+.admin-subnav {
+  background: var(--navy-deep);
+  border-bottom: 1px solid rgba(243, 247, 253, 0.12);
+}
+
+.admin-subnav .subnav-row {
+  display: flex;
+  gap: 4px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.subnav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  color: var(--ink-on-dark-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--dur-1), color var(--dur-1);
+}
+
+.subnav-link:hover {
+  background: rgba(243, 247, 253, 0.1);
+  color: #fff;
+}
+
+.subnav-link.active {
+  background: var(--blue);
+  color: #fff;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -998,4 +1038,126 @@ hr.hairline {
   border: 0;
   border-top: 1px solid var(--line);
   margin: var(--s5) 0;
+}
+
+/* ---------- Statistik: grafik batang ---------- */
+.stats-grid {
+  display: grid;
+  gap: var(--s4);
+  grid-template-columns: 1fr;
+  margin-top: var(--s4);
+}
+
+@media (min-width: 860px) {
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stats-grid .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.chart-panel {
+  padding: var(--s4);
+}
+
+.chart-panel h2 {
+  font-size: var(--fs-h3);
+  margin-bottom: var(--s3);
+}
+
+.hbars {
+  display: grid;
+  gap: 9px;
+}
+
+.hbar {
+  display: grid;
+  grid-template-columns: minmax(110px, 34%) 1fr 44px;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--fs-micro);
+}
+
+.hbar .lbl {
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hbar .track {
+  height: 11px;
+  border-radius: 99px;
+  background: var(--blue-faint);
+  overflow: hidden;
+}
+
+.hbar .fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--blue-deep), var(--blue-bright));
+  min-width: 2px;
+}
+
+.hbar .fill.danger {
+  background: linear-gradient(90deg, #5d1626, var(--burgundy));
+}
+
+.hbar .val {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-align: right;
+  color: var(--ink);
+}
+
+.vchart {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 170px;
+  border-bottom: 1px solid var(--line);
+  padding-top: var(--s3);
+}
+
+.vchart .col {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  min-width: 0;
+}
+
+.vchart .bar {
+  width: 100%;
+  max-width: 34px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(180deg, var(--blue-bright), var(--blue-deep));
+  min-height: 2px;
+}
+
+.vchart-labels {
+  display: flex;
+  gap: 3px;
+  margin-top: 7px;
+}
+
+.vchart-labels span {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--ink-3);
+}
+
+@media (max-width: 560px) {
+  .vchart-labels span:nth-child(even) {
+    visibility: hidden;
+  }
 }

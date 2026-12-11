@@ -13,6 +13,14 @@ service cloud.firestore {
       return isStaff() && request.auth.token.role in ['SUPER_ADMIN', 'COORDINATOR', 'OFFICER'];
     }
 
+    function isAssigner() {
+      return isStaff() && request.auth.token.role in ['SUPER_ADMIN', 'COORDINATOR'];
+    }
+
+    function isSuperAdmin() {
+      return isStaff() && request.auth.token.role == 'SUPER_ADMIN';
+    }
+
     function canViewPrivate() {
       return isStaff() && request.auth.token.role in ['SUPER_ADMIN', 'COORDINATOR', 'COUNSELOR'];
     }
@@ -29,7 +37,14 @@ service cloud.firestore {
         && request.resource.data.description.size() >= 15;
 
       allow read: if isStaff();
-      allow update: if isStatusChanger();
+      // Update dibatasi per kelompok field: status oleh status-changer,
+      // penugasan hanya oleh assigner (Super Admin/Koordinator).
+      allow update: if isStaff() && (
+        (isStatusChanger()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'publicMessage', 'updatedAt']))
+        || (isAssigner()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['assignedTo', 'assignedToLabel', 'assignedAt', 'assignedByLabel', 'updatedAt']))
+      );
       allow delete: if false;
     }
 
@@ -61,6 +76,13 @@ service cloud.firestore {
       allow create: if request.auth == null;
       allow read: if canViewPrivate();
       allow update: if false;
+      allow delete: if false;
+    }
+
+    // ---------- users: direktori petugas untuk penugasan ----------
+    match /users/{uid} {
+      allow read: if isStaff();
+      allow create, update: if isSuperAdmin();
       allow delete: if false;
     }
 

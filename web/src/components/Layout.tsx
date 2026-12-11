@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { BookOpen, HeartHandshake, LockKeyhole, Search, Send, Settings2, Siren } from "lucide-react";
+import { BarChart3, BookOpen, HeartHandshake, LayoutDashboard, LockKeyhole, Search, Send, Settings2, Siren } from "lucide-react";
 import { auth } from "../firebase";
 import { signOut } from "firebase/auth";
 
@@ -162,9 +162,6 @@ export function AdminShell({
             <span className="micro" style={{ color: "var(--ink-on-dark-3)" }}>
               {email}
             </span>
-            <Link className="btn btn-on-dark" style={{ minHeight: 44 }} to="/admin/pengaturan">
-              <Settings2 size={16} aria-hidden="true" /> Pengaturan
-            </Link>
             <button
               className="btn btn-on-dark"
               style={{ minHeight: 44 }}
@@ -175,6 +172,28 @@ export function AdminShell({
           </div>
         </div>
       </div>
+      <nav className="admin-subnav on-dark" aria-label="Navigasi area petugas">
+        <div className="wrap subnav-row">
+          <NavLink
+            to="/admin/dashboard"
+            className={({ isActive }) => `subnav-link${isActive ? " active" : ""}`}
+          >
+            <LayoutDashboard size={16} aria-hidden="true" /> Dashboard
+          </NavLink>
+          <NavLink
+            to="/admin/statistik"
+            className={({ isActive }) => `subnav-link${isActive ? " active" : ""}`}
+          >
+            <BarChart3 size={16} aria-hidden="true" /> Statistik
+          </NavLink>
+          <NavLink
+            to="/admin/pengaturan"
+            className={({ isActive }) => `subnav-link${isActive ? " active" : ""}`}
+          >
+            <Settings2 size={16} aria-hidden="true" /> Pengaturan
+          </NavLink>
+        </div>
+      </nav>
       <main id="konten-utama" className="wrap" style={{ paddingBottom: 40 }}>
         {children}
       </main>

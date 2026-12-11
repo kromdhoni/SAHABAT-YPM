@@ -224,12 +224,16 @@ export interface AdminReport {
   status: string;
   publicMessage?: string | null;
   identityProvided?: boolean;
+  assignedTo?: string | null;
+  assignedToLabel?: string | null;
+  assignedAt?: string | null;
+  assignedByLabel?: string | null;
   createdAt: string | null;
   updatedAt: string | null;
 }
 
-export async function getAdminReports(): Promise<AdminReport[]> {
-  const snap = await getDocs(query(collection(db, REPORTS), orderBy("createdAt", "desc"), limit(100)));
+export async function getAdminReports(limitCount = 500): Promise<AdminReport[]> {
+  const snap = await getDocs(query(collection(db, REPORTS), orderBy("createdAt", "desc"), limit(limitCount)));
   return snap.docs.map((doc) => {
     const d = doc.data() as DocumentData;
     return {
@@ -248,6 +252,10 @@ export async function getAdminReports(): Promise<AdminReport[]> {
       status: d.status,
       publicMessage: d.publicMessage ?? null,
       identityProvided: d.identityProvided ?? false,
+      assignedTo: d.assignedTo ?? null,
+      assignedToLabel: d.assignedToLabel ?? null,
+      assignedAt: d.assignedAt?.toDate?.().toISOString() || null,
+      assignedByLabel: d.assignedByLabel ?? null,
       createdAt: d.createdAt?.toDate?.().toISOString() || null,
       updatedAt: d.updatedAt?.toDate?.().toISOString() || null,
     };
@@ -316,6 +324,10 @@ export async function getAdminReportDetail(reportId: string): Promise<AdminRepor
     status: r.status,
     publicMessage: r.publicMessage ?? null,
     identityProvided: r.identityProvided ?? false,
+    assignedTo: r.assignedTo ?? null,
+    assignedToLabel: r.assignedToLabel ?? null,
+    assignedAt: r.assignedAt?.toDate?.().toISOString() || null,
+    assignedByLabel: r.assignedByLabel ?? null,
     createdAt: r.createdAt?.toDate?.().toISOString() || null,
     updatedAt: r.updatedAt?.toDate?.().toISOString() || null,
     messages,
@@ -410,6 +422,78 @@ export async function addCaseNote(reportId: string, description: string, created
     reportId,
     createdAt: serverTimestamp(),
   });
+}
+
+// ---------- Admin: direktori petugas (penugasan) ----------
+export interface StaffUser {
+  uid: string;
+  email: string;
+  displayName: string;
+  role: string;
+  active: boolean;
+}
+
+export async function getStaffUsers(): Promise<StaffUser[]> {
+  const snap = await getDocs(collection(db, "users"));
+  const users = snap.docs
+    .map((d) => {
+      const m = d.data() as DocumentData;
+      return {
+        uid: d.id,
+        email: String(m.email ?? ""),
+        displayName: String(m.displayName ?? m.email ?? d.id),
+        role: String(m.role ?? ""),
+        active: m.active !== false,
+      };
+    })
+    .filter((u) => u.active && u.email);
+  users.sort((a, b) => a.displayName.localeCompare(b.displayName, "id"));
+  return users;
+}
+
+// ---------- Admin: penugasan kasus ----------
+export async function assignReport(
+  reportId: string,
+  assigneeUid: string | null,
+  assigneeLabel: string | null,
+  assignerLabel: string
+): Promise<void> {
+  await runTransaction(db, async (tx) => {
+    const ref = doc(db, REPORTS, reportId);
+    const snap = await tx.get(ref);
+    if (!snap.exists) throw new Error("Laporan tidak ditemukan.");
+    const d = snap.data() as DocumentData;
+    tx.update(ref, {
+      assignedTo: assigneeUid,
+      assignedToLabel: assigneeLabel,
+      assignedAt: assigneeUid ? serverTimestamp() : null,
+      assignedByLabel: assignerLabel,
+      updatedAt: serverTimestamp(),
+    });
+    tx.set(doc(collection(db, AUDIT_LOGS)), {
+      actorType: "STAFF",
+      action: assigneeUid ? "CASE_ASSIGNED" : "CASE_UNASSIGNED",
+      reportId,
+      reportNumber: d.reportNumber,
+      assignedTo: assigneeUid,
+      assignedToLabel: assigneeLabel,
+      createdAt: serverTimestamp(),
+    });
+  });
+}
+
+// ---------- Admin: audit ekspor ----------
+export async function logExport(action: string, meta: Record<string, unknown>): Promise<void> {
+  try {
+    await addDoc(collection(db, AUDIT_LOGS), {
+      actorType: "STAFF",
+      action,
+      ...meta,
+      createdAt: serverTimestamp(),
+    });
+  } catch {
+    /* audit ekspor tidak boleh menggagalkan unduhan */
+  }
 }
 
 export function formatDate(iso: string | null | undefined): string {

@@ -9,17 +9,21 @@ import {
   NotebookPen,
   Send,
   ShieldQuestion,
+  UserCheck,
   UserRound,
 } from "lucide-react";
 import { AdminShell } from "../components/Layout";
 import { PriorityBadge, StatusBadge } from "../components/Badges";
 import {
+  assignReport,
   getAdminReportDetail,
+  getStaffUsers,
   updateReportStatus,
   sendAdminMessage,
   getPrivateIdentity,
   addCaseNote,
   formatDate,
+  type StaffUser,
 } from "../services/firestore";
 import { auth } from "../firebase";
 import {
@@ -29,6 +33,7 @@ import {
   STATUS_LABELS,
 } from "../lib/labels";
 import {
+  CAN_ASSIGN,
   CAN_CHANGE_STATUS,
   CAN_SEND_MESSAGES,
   CAN_VIEW_PRIVATE,
@@ -118,6 +123,8 @@ export default function ReportDetailPage() {
           </div>
 
           <StatusEditor detail={detail} staff={staff} onUpdated={(d) => setDetail(d)} />
+
+          <AssignPanel detail={detail} staff={staff} onUpdated={(d) => setDetail(d)} />
 
           <div className="tabs" role="tablist" aria-label="Bagian detail laporan" ref={tablistRef}>
             {TABS.map((t, i) => (
@@ -254,6 +261,117 @@ function StatusEditor({
   );
 }
 
+function AssignPanel({
+  detail,
+  staff,
+  onUpdated,
+}: {
+  detail: any;
+  staff: Staff | null;
+  onUpdated: (d: any) => void;
+}) {
+  const [users, setUsers] = useState<StaffUser[]>([]);
+  const [selected, setSelected] = useState<string>(detail.assignedTo ?? "");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+  const allowed = !!staff && CAN_ASSIGN.includes(staff.role);
+
+  useEffect(() => {
+    setSelected(detail.assignedTo ?? "");
+  }, [detail.assignedTo]);
+
+  useEffect(() => {
+    getStaffUsers()
+      .then(setUsers)
+      .catch(() => setUsers([]));
+  }, []);
+
+  async function save() {
+    if (!staff) return;
+    setBusy(true);
+    setMsg("");
+    setErr("");
+    try {
+      const target = users.find((u) => u.uid === selected) ?? null;
+      await assignReport(
+        detail.id,
+        target ? target.uid : null,
+        target ? target.displayName : null,
+        staff.displayName || staff.email
+      );
+      const d = await getAdminReportDetail(detail.id);
+      if (d) onUpdated(d);
+      setMsg(target ? `Kasus ditugaskan kepada ${target.displayName}.` : "Penugasan dicabut.");
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="panel step-panel" style={{ padding: "var(--s4)" }} aria-label="Penugasan kasus">
+      <h2 style={{ fontSize: "var(--fs-h3)", marginBottom: 4 }}>
+        <UserCheck size={16} aria-hidden="true" style={{ display: "inline", verticalAlign: "-3px", marginRight: 7 }} />
+        Penugasan kasus
+      </h2>
+      <p className="micro ink-3">
+        Saat ini:{" "}
+        <b style={{ color: "var(--ink)" }}>{detail.assignedToLabel ?? "Belum ditugaskan"}</b>
+        {detail.assignedAt && (
+          <>
+            {" "}· ditugaskan {formatDate(detail.assignedAt)}
+            {detail.assignedByLabel ? ` oleh ${detail.assignedByLabel}` : ""}
+          </>
+        )}
+      </p>
+      <div className="filters" style={{ marginTop: "var(--s3)" }}>
+        <label className="visually-hidden" htmlFor="assign-select">
+          Pilih penanggung jawab
+        </label>
+        <select
+          id="assign-select"
+          className="select"
+          value={selected}
+          disabled={!allowed}
+          onChange={(e) => setSelected(e.target.value)}
+        >
+          <option value="">— Belum ditugaskan / cabut tugas —</option>
+          {users.map((u) => (
+            <option key={u.uid} value={u.uid}>
+              {u.displayName} — {ROLE_LABELS[u.role] ?? u.role}
+            </option>
+          ))}
+        </select>
+        <button className="btn btn-primary" disabled={!allowed || busy} onClick={save} style={{ flex: "0 0 auto" }}>
+          {busy ? "Menyimpan…" : "Tugaskan"}
+        </button>
+      </div>
+      {!allowed && (
+        <p className="hint" style={{ marginTop: "var(--s2)" }}>
+          Hanya Super Admin dan Koordinator yang dapat menugaskan kasus.
+        </p>
+      )}
+      {allowed && users.length === 0 && (
+        <p className="hint" style={{ marginTop: "var(--s2)" }}>
+          Direktori petugas masih kosong. Tambahkan akun petugas (Super Admin) agar dapat dipilih di sini.
+        </p>
+      )}
+      {msg && (
+        <p className="hint" style={{ marginTop: "var(--s2)", color: "var(--blue-deep)", fontWeight: 600 }}>
+          {msg}
+        </p>
+      )}
+      {err && (
+        <p className="field-error">
+          <ShieldQuestion size={15} aria-hidden="true" /> {err}
+        </p>
+      )}
+    </section>
+  );
+}
+
 function IncidentTab({ detail }: { detail: any }) {
   return (
     <div className="panel" style={{ padding: "var(--s4)" }}>
@@ -291,6 +409,13 @@ function IncidentTab({ detail }: { detail: any }) {
         <div>
           <dt>Pihak terkait</dt>
           <dd>{detail.involved?.trim() || "Tidak diisi pelapor"}</dd>
+        </div>
+        <div>
+          <dt>Penanggung jawab kasus</dt>
+          <dd>
+            {detail.assignedToLabel ?? "Belum ditugaskan"}
+            {detail.assignedAt ? ` (sejak ${formatDate(detail.assignedAt)})` : ""}
+          </dd>
         </div>
       </dl>
       <h3 style={{ fontSize: "var(--fs-h3)", margin: "var(--s4) 0 var(--s2)" }}>
