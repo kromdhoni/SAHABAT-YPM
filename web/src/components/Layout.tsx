@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { BookOpen, HeartHandshake, LockKeyhole, Search, Send, Siren } from "lucide-react";
+import { BookOpen, HeartHandshake, LockKeyhole, Search, Send, Settings2, Siren } from "lucide-react";
 import { auth } from "../firebase";
 import { signOut } from "firebase/auth";
 
@@ -158,10 +158,13 @@ export function AdminShell({
               <span className="who">Area petugas{role ? ` · ${role}` : ""}</span>
             </span>
           </Link>
-          <div className="row" style={{ gap: 10 }}>
+          <div className="row" style={{ gap: 10, flexWrap: "wrap", justifyContent: "flex-end" }}>
             <span className="micro" style={{ color: "var(--ink-on-dark-3)" }}>
               {email}
             </span>
+            <Link className="btn btn-on-dark" style={{ minHeight: 44 }} to="/admin/pengaturan">
+              <Settings2 size={16} aria-hidden="true" /> Pengaturan
+            </Link>
             <button
               className="btn btn-on-dark"
               style={{ minHeight: 44 }}

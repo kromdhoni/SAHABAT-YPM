@@ -8,6 +8,7 @@ import { AboutPage, HelpPage, PrivacyPage } from "./pages/InfoPages";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import ReportDetailPage from "./pages/ReportDetailPage";
+import SettingsPage from "./pages/SettingsPage";
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="/admin/dashboard" element={<DashboardPage />} />
         <Route path="/admin/laporan/:id" element={<ReportDetailPage />} />
+        <Route path="/admin/pengaturan" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

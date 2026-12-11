@@ -4,6 +4,7 @@ export interface Staff {
   uid: string;
   email: string;
   role: string;
+  displayName: string;
 }
 
 // Peran dibaca dari custom claims pada token — tidak pernah dari input frontend.
@@ -14,7 +15,7 @@ export async function currentStaff(): Promise<Staff | null> {
   const role = String(token.claims.role ?? "");
   const active = token.claims.active === true;
   if (!active || !role) return null;
-  return { uid: user.uid, email: user.email ?? "", role };
+  return { uid: user.uid, email: user.email ?? "", role, displayName: user.displayName ?? "" };
 }
 
 export const ROLE_LABELS: Record<string, string> = {
