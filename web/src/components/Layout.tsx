@@ -48,22 +48,20 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
                 <span className="tagline-track" aria-hidden="true">
                   {[0, 1].map((i) => (
                     <span className="tagline-seg" key={i}>
-                      Sistem aduan dan harapan anti-bullying terpadu ·
+                      Sistem aduan dan harapan anti-bullying terpadu ·{" "}
+                      <span className="tagline-school">SMK YPM 14 SUMOBITO</span> ·
                     </span>
                   ))}
                 </span>
               </span>
-              <span className="brand-school-big">
-                SMK YPM 14 <span className="school-city">SUMOBITO</span>
-              </span>
             </span>
           </Link>
           <nav className="main-nav" aria-label="Navigasi utama">
-            <NavLink to="/edukasi" className="nav-hide-sm">
+            <NavLink to="/edukasi">
               <BookOpen size={17} aria-hidden="true" />
               <span>Edukasi</span>
             </NavLink>
-            <NavLink to="/bantuan" className="nav-hide-sm">
+            <NavLink to="/bantuan">
               <Siren size={17} aria-hidden="true" />
               <span>Bantuan</span>
             </NavLink>
