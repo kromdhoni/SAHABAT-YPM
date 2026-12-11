@@ -70,6 +70,8 @@
 
   /* Gerak */
   --ease-out: cubic-bezier(0.22, 0.61, 0.21, 1);
+  /* Penyerapan halus untuk tombol/kontrol kaca: ease-out quint, tanpa pantulan */
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-1: 180ms;
   --dur-2: 300ms;
   --dur-3: 460ms;
