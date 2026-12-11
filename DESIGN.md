@@ -6,13 +6,15 @@ PRD §5 (identitas visual) dan surface-brief-portal.md.
 
 ## Dunia (own-world)
 
-**Permukaan:** kertas hijau-putih `#F4F8F5` sebagai latar utama, kartu putih
-`#FFFFFF` dengan rambut 1px `#DFE8E1`, bayangan lembut dengan offset + blur
-(`--shadow-1`, `--shadow-2`). Tinta utama `#22362c`, sekunder `#47594f`, redup
-`#64766b`. Hijau `#176B45` = warna aksi tunggal (tombol primer, field aktif,
-progres, konfirmasi). Burgundy `#741F35` dibatasi pada penanda rahasia / status
-darurat / peringatan, tidak pernah dipakai berlebihan di halaman siswa.
-Hijau gelap `#253B31` untuk panel admin dan area gelap.
+**Permukaan:** kertas kebiruan `#F3F7FD` sebagai latar utama, kartu putih
+`#FFFFFF` dengan rambut 1px `#DCE7F5`, bayangan lembut dengan offset + blur
+(`--shadow-1`, `--shadow-2`). Tinta utama `#132A4A`, sekunder `#42566F`, redup
+`#5F7694`. Biru logo/iOS `#0071E3` = warna aksi tunggal (tombol primer, field aktif,
+progres, konfirmasi), biru terang `#0A84FF`/`#12A5FF` untuk aksen di atas navy.
+Burgundy `#741F35` dibatasi pada penanda rahasia / status darurat / peringatan.
+Navy `#0A1F44` untuk panel admin dan area gelap. Logo resmi (gambar upload
+pemilik, `/logo.jpg`) menggantikan mark generik di header, footer, hero, favicon,
+dan ikon PWA.
 
 **Tipografi:** Plus Jakarta Sans (display/heading), Inter (body),
 JetBrains Mono (angka, nomor laporan, kode akses, label kecil huruf besar).

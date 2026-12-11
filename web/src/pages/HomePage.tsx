@@ -18,36 +18,45 @@ export default function HomePage() {
     <PublicShell>
       {/* Hero — pesan perlindungan PRD §4.1 */}
       <div className="wrap">
-        <section className="hero rise">
-          <h1>
-            Kamu berhak merasa <em>aman</em> di sekolah.
-          </h1>
-          <p className="lede">
-            Jika kamu mengalami, melihat, atau mengetahui tindakan perundungan, ceritakan kepada
-            kami. Kamu tidak perlu mencantumkan namamu — laporanmu dijaga, diperiksa, dan
-            ditindaklanjuti.
-          </p>
-          <div className="actions">
-            <Link className="btn btn-primary btn-lg" to="/lapor">
-              Laporkan sekarang <Send size={18} aria-hidden="true" />
-            </Link>
-            <Link className="btn btn-secondary btn-lg" to="/cek-laporan">
-              Cek laporan <Search size={18} aria-hidden="true" />
-            </Link>
+        <section className="hero rise hero-split">
+          <div className="hero-text">
+            <h1>
+              Kamu berhak merasa <em>aman</em> di sekolah.
+            </h1>
+            <p className="lede">
+              Jika kamu mengalami, melihat, atau mengetahui tindakan perundungan, ceritakan kepada
+              kami. Kamu tidak perlu mencantumkan namamu — laporanmu dijaga, diperiksa, dan
+              ditindaklanjuti.
+            </p>
+            <div className="actions">
+              <Link className="btn btn-primary btn-lg" to="/lapor">
+                Laporkan sekarang <Send size={18} aria-hidden="true" />
+              </Link>
+              <Link className="btn btn-secondary btn-lg" to="/cek-laporan">
+                Cek laporan <Search size={18} aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="trust">
+              <span>
+                <LockKeyhole size={15} aria-hidden="true" /> Tanpa nama &amp; tanpa login
+              </span>
+              <span className="dot" aria-hidden="true" />
+              <span>
+                <KeyRound size={15} aria-hidden="true" /> Kode akses pribadi
+              </span>
+              <span className="dot" aria-hidden="true" />
+              <span>
+                <HeartHandshake size={15} aria-hidden="true" /> Ditangani tim yang peduli
+              </span>
+            </div>
           </div>
-          <div className="trust">
-            <span>
-              <LockKeyhole size={15} aria-hidden="true" /> Tanpa nama &amp; tanpa login
-            </span>
-            <span className="dot" aria-hidden="true" />
-            <span>
-              <KeyRound size={15} aria-hidden="true" /> Kode akses pribadi
-            </span>
-            <span className="dot" aria-hidden="true" />
-            <span>
-              <HeartHandshake size={15} aria-hidden="true" /> Ditangani tim yang peduli
-            </span>
-          </div>
+          <img
+            className="hero-logo"
+            src="/logo.jpg"
+            alt="Logo SAHABAT YPM — siswa saling mendukung, bersama lawan bullying"
+            width={640}
+            height={640}
+          />
         </section>
 
         {/* Janji kerahasiaan */}
@@ -145,7 +154,7 @@ export default function HomePage() {
           <p className="sub">
             Kerahasiaan dirancang berlapis — bukan sekadar tidak menampilkan nama.
           </p>
-          <div className="panel-forest anon on-dark">
+          <div className="panel-navy anon on-dark">
             <div className="layers">
               <div className="layer">
                 <span className="no" aria-hidden="true">

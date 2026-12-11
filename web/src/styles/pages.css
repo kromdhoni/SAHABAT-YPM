@@ -5,6 +5,31 @@
   padding: var(--s6) 0 var(--s5);
 }
 
+/* Hero dua kolom: teks + logo resmi (desktop); menumpuk di HP */
+.hero-split {
+  display: grid;
+  gap: var(--s5);
+  align-items: center;
+}
+
+.hero-logo {
+  width: min(340px, 78vw);
+  height: auto;
+  justify-self: center;
+  border-radius: 26px;
+  box-shadow: var(--shadow-2);
+  background: var(--navy);
+}
+
+@media (min-width: 920px) {
+  .hero-split {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+  .hero-logo {
+    width: 340px;
+  }
+}
+
 .hero h1 {
   font-size: var(--fs-display);
   font-weight: 800;
@@ -76,7 +101,7 @@
 .promise .item svg {
   flex: none;
   margin-top: 2px;
-  color: #8fc7a8;
+  color: #7fb8ff;
 }
 
 .promise .item b {
@@ -172,13 +197,13 @@
   display: flex;
   gap: var(--s3);
   padding: var(--s3) 0;
-  border-top: 1px solid rgba(244, 248, 245, 0.14);
+  border-top: 1px solid rgba(243, 247, 253, 0.14);
 }
 
 .anon .layer .no {
   font-family: var(--font-mono);
   font-size: var(--fs-small);
-  color: #8fc7a8;
+  color: #7fb8ff;
   flex: none;
   padding-top: 2px;
 }
@@ -783,7 +808,7 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: rgba(244, 248, 245, 0.14);
+  background: rgba(243, 247, 253, 0.14);
   color: var(--paper-on-dark);
 }
 

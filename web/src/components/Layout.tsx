@@ -1,14 +1,21 @@
 import { useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { BookOpen, HeartHandshake, LockKeyhole, Search, Send, ShieldCheck, Siren } from "lucide-react";
+import { BookOpen, HeartHandshake, LockKeyhole, Search, Send, Siren } from "lucide-react";
 import { auth } from "../firebase";
 import { signOut } from "firebase/auth";
 
-export function BrandMark({ size = 40 }: { size?: number }) {
+/** Logo resmi SAHABAT YPM (gambar upload pemilik) — dipakai di semua shell. */
+export function BrandMark({ size = 52 }: { size?: number }) {
   return (
-    <span className="brand-mark" style={{ width: size, height: size }} aria-hidden="true">
-      <ShieldCheck size={Math.round(size * 0.58)} strokeWidth={2.2} />
-    </span>
+    <img
+      className="brand-logo"
+      src="/logo.jpg"
+      alt=""
+      width={size}
+      height={size}
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -63,10 +70,10 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           <div className="cols">
             <div style={{ maxWidth: 340 }}>
               <div className="row" style={{ gap: 11 }}>
-                <BrandMark size={36} />
+                <BrandMark size={46} />
                 <div>
                   <div className="brand-name" style={{ color: "#fff" }}>
-                    SAHABAT <b style={{ color: "#8fc7a8" }}>YPM</b>
+                    SAHABAT <b style={{ color: "#7fb8ff" }}>YPM</b>
                   </div>
                   <div className="brand-school" style={{ color: "var(--ink-on-dark-3)" }}>
                     SMK YPM 14 Sumobito
@@ -145,7 +152,7 @@ export function AdminShell({
       <div className="admin-topbar on-dark glass-on-dark">
         <div className="wrap bar">
           <Link to="/admin/dashboard" className="ident" style={{ textDecoration: "none" }}>
-            <BrandMark size={34} />
+            <BrandMark size={40} />
             <span>
               <span className="brand-name">SAHABAT YPM</span>
               <span className="who">Area petugas{role ? ` · ${role}` : ""}</span>

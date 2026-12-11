@@ -638,7 +638,7 @@ function Receipt({ created }: { created: Created }) {
               <span>{created.reportNumber}</span>
               <button
                 className="btn btn-ghost"
-                style={{ minHeight: 40, color: "#8fc7a8", padding: "8px 12px" }}
+                style={{ minHeight: 40, color: "#7fb8ff", padding: "8px 12px" }}
                 onClick={() => copy(created.reportNumber, "num")}
               >
                 {copied === "num" ? <Check size={16} /> : <Copy size={16} aria-hidden="true" />}
@@ -655,7 +655,7 @@ function Receipt({ created }: { created: Created }) {
               </span>
               <button
                 className="btn btn-ghost"
-                style={{ minHeight: 40, color: "#8fc7a8", padding: "8px 12px" }}
+                style={{ minHeight: 40, color: "#7fb8ff", padding: "8px 12px" }}
                 onClick={() => setRevealed((r) => !r)}
                 aria-pressed={revealed}
               >

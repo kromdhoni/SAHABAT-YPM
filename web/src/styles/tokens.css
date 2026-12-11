@@ -1,26 +1,39 @@
 /* SAHABAT YPM — design tokens.
-   Palet dan tipografi terikat PRD §5.1; turunan warna dibuat dari nilai terikat. */
+   Terupdate atas permintaan pemilik: aksen hijau PRD diganti biru dari logo resmi
+   (biru terang logo + kesan iOS: #0071E3 / #0A84FF, navy logo #0A1F44).
+   Burgundy dipertahankan hanya untuk penanda bahaya. Lihat DESIGN.md. */
 :root {
-  /* Warna terikat */
-  --green: #176b45;
-  --green-deep: #115a3a;
-  --green-soft: #e2efe7;
-  --green-faint: #f0f6f2;
-  --forest: #253b31;
-  --forest-deep: #1c2e26;
+  /* Warna utama — biru logo / iOS */
+  --blue: #0071e3;
+  --blue-deep: #005cb8;
+  --blue-bright: #0a84ff;
+  --sky: #12a5ff;
+  --blue-soft: #e3effc;
+  --blue-faint: #eff6fe;
+  --navy: #0a1f44;
+  --navy-deep: #061633;
+  /* Alias lama (kompatibilitas komponen) diarahkan ke biru */
+  --green: #0071e3;
+  --green-deep: #005cb8;
+  --green-soft: #e3effc;
+  --green-faint: #eff6fe;
+  --forest: #0a1f44;
+  --forest-deep: #061633;
+  /* Bahaya / rahasia */
   --burgundy: #741f35;
   --burgundy-soft: #f7ecf0;
   --burgundy-line: #e3c6d0;
-  --paper: #f4f8f5;
+  /* Permukaan & tinta (netral kebiruan) */
+  --paper: #f3f7fd;
   --card: #ffffff;
-  --ink: #22362c;
-  --ink-2: #47594f;
-  --ink-3: #64766b;
-  --line: #dfe8e1;
-  --line-2: #c8d8cc;
-  --paper-on-dark: #f4f8f5;
-  --ink-on-dark-2: rgba(244, 248, 245, 0.78);
-  --ink-on-dark-3: rgba(244, 248, 245, 0.65);
+  --ink: #132a4a;
+  --ink-2: #42566f;
+  --ink-3: #5f7694;
+  --line: #dce7f5;
+  --line-2: #bfd3ec;
+  --paper-on-dark: #f3f7fd;
+  --ink-on-dark-2: rgba(243, 247, 253, 0.8);
+  --ink-on-dark-3: rgba(243, 247, 253, 0.68);
 
   /* Tipografi */
   --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -49,11 +62,11 @@
   --r-m: 13px;
   --r-l: 18px;
   --r-pill: 999px;
-  --shadow-1: 0 1px 2px rgba(28, 46, 38, 0.06), 0 3px 12px rgba(28, 46, 38, 0.06);
-  --shadow-2: 0 2px 4px rgba(28, 46, 38, 0.07), 0 16px 36px rgba(28, 46, 38, 0.11);
-  --shadow-pop: 0 24px 64px rgba(20, 34, 27, 0.28);
-  --ring: 0 0 0 2px var(--paper), 0 0 0 4px rgba(23, 107, 69, 0.6);
-  --ring-on-dark: 0 0 0 2px var(--forest), 0 0 0 4px rgba(244, 248, 245, 0.65);
+  --shadow-1: 0 1px 2px rgba(10, 31, 68, 0.06), 0 3px 12px rgba(10, 31, 68, 0.06);
+  --shadow-2: 0 2px 4px rgba(10, 31, 68, 0.07), 0 16px 36px rgba(10, 31, 68, 0.11);
+  --shadow-pop: 0 24px 64px rgba(6, 22, 51, 0.28);
+  --ring: 0 0 0 2px var(--paper), 0 0 0 4px rgba(0, 113, 227, 0.6);
+  --ring-on-dark: 0 0 0 2px var(--navy), 0 0 0 4px rgba(243, 247, 253, 0.65);
 
   /* Gerak */
   --ease-out: cubic-bezier(0.22, 0.61, 0.21, 1);

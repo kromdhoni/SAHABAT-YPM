@@ -3,15 +3,15 @@ import { PRIORITY_LABELS, statusLabel } from "../lib/labels";
 function statusVariant(s: string): string {
   switch (s) {
     case "NEW":
-      return "badge-solid-green";
+      return "badge-solid-blue";
     case "NEED_INFO":
     case "REFERRED":
       return "badge-burgundy";
     case "RESOLVED":
     case "CLOSED":
-      return "badge-forest";
+      return "badge-navy";
     default:
-      return "badge-green";
+      return "badge-blue";
   }
 }
 
@@ -30,14 +30,14 @@ function priorityVariant(p: string): string {
     case "P2":
       return "badge-burgundy";
     case "P3":
-      return "badge-forest";
+      return "badge-navy";
     default:
-      return "badge-green";
+      return "badge-blue";
   }
 }
 
 export function PriorityBadge({ priority }: { priority?: string | null }) {
-  if (!priority) return <span className="badge badge-forest">—</span>;
+  if (!priority) return <span className="badge badge-navy">—</span>;
   return (
     <span className={`badge ${priorityVariant(priority)}`}>
       {priority} · {PRIORITY_LABELS[priority] ?? priority}

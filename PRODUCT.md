@@ -66,8 +66,10 @@ membuat percakapan perlindungan yang terdokumentasi.
 ## Brand Commitments
 
 - Nama: **SAHABAT YPM**; sekolah **SMK YPM 14 Sumobito**.
-- Palet: hijau utama `#176B45`, putih kehijauan `#F4F8F5`, burgundy `#741F35`,
-  hijau gelap `#253B31`.
+- Logo resmi: gambar upload pemilik (biru, siswa saling mendukung) — dipakai sebagai
+  logo aplikasi, favicon, dan ikon PWA.
+- Palet (diubah pemilik dari rekomendasi hijau PRD): biru utama `#0071E3` / terang
+  `#0A84FF`, latar `#F3F7FD`, burgundy `#741F35` (hanya bahaya), navy `#0A1F44`.
 - Tipografi: Plus Jakarta Sans (heading), Inter (body), JetBrains Mono (angka & kode).
 - Nada: ramah tetap profesional, tidak menghakimi, tidak menakutkan; tanpa animasi berlebihan;
   tanpa warna merah berlebihan di halaman siswa (burgundy dipakai terkendali).
@@ -76,9 +78,9 @@ membuat percakapan perlindungan yang terdokumentasi.
 ## Evidence on Hand
 
 PRD lengkap (struktur halaman, spesifikasi fitur, status, urgensi P1–P4, threat model) dan
-MVP source (`web/`, `functions/`) yang berfungsi. Tidak ada aset logo resmi dari sekolah —
-gunakan mark geometris sederhana (perisai) dan tandai sebagai placeholder yang dapat
-diganti aset resmi. Tidak ada data siswa nyata; gunakan data simulasi berlabel untuk demo.
+MVP source (`web/`, `functions/`) yang berfungsi dan logo resmi upload pemilik
+(`web/public/logo.jpg`, sumber asli di `C:\Users\kromd\Downloads\Sahabat YPM_ Bersama Lawan Bullying.png`).
+Tidak ada data siswa nyata; gunakan data simulasi berlabel untuk demo.
 
 ## Product Principles
 
