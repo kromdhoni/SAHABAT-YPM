@@ -66,14 +66,17 @@
 /* Tagline resmi di bawah nama aplikasi SAHABAT YPM (topmenu) */
 .brand-tagline {
   display: block;
+  overflow: hidden;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 600;
   font-size: 0.78rem;
-  line-height: 1.4;
+  line-height: 1.55;
   color: var(--ink-2);
   margin-top: 2px;
-  max-width: 370px;
+  max-width: 340px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
 }
 
 @media (max-width: 860px) {
@@ -228,14 +231,17 @@
 /* Tagline resmi di bawah nama aplikasi SAHABAT YPM (topmenu) */
 .brand-tagline {
   display: block;
+  overflow: hidden;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 600;
   font-size: 0.78rem;
-  line-height: 1.4;
+  line-height: 1.55;
   color: var(--ink-2);
   margin-top: 2px;
-  max-width: 370px;
+  max-width: 340px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
 }
 
 @media (max-width: 860px) {
@@ -908,6 +914,66 @@ table.data tbody tr.rowlink:hover {
   color: #7fb8ff;
   margin-top: 3px;
   max-width: 30ch;
+}
+
+/* Marquee tagline topmenu: bergerak dalam wadah sempit, tidak memakan tempat */
+.tagline-track {
+  display: flex;
+  width: max-content;
+  animation: tagline-scroll 16s linear infinite;
+}
+
+.tagline-seg {
+  white-space: nowrap;
+  padding-right: 2.5rem;
+}
+
+.tagline-school {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 1.22em;
+  letter-spacing: 0.05em;
+  color: var(--blue-deep);
+}
+
+@keyframes tagline-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Jeda saat kursor/fokus di atasnya agar teks dapat dibaca */
+.brand-tagline:hover .tagline-track,
+.brand:focus-within .tagline-track {
+  animation-play-state: paused;
+}
+
+/* Layar HP: wadah menyempit, marquee tetap berjalan tanpa membungkus paragraf */
+@media (max-width: 860px) {
+  .brand-tagline {
+    max-width: 150px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-tagline {
+    max-width: 118px;
+    font-size: 0.68rem;
+  }
+  .brand-name {
+    font-size: 0.92rem;
+  }
+  .brand-logo {
+    width: 44px !important;
+    height: 44px !important;
+  }
+  .main-nav {
+    gap: 2px;
+  }
+  .site-header .bar {
+    gap: var(--s2);
+  }
 }
 
 .site-footer .legal {

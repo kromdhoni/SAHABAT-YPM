@@ -41,8 +41,18 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               <span className="brand-name">
                 SAHABAT <b>YPM</b>
               </span>
-              <span className="brand-tagline">
-                Sistem aduan dan harapan anti-bullying terpadu · SMK YPM 14 Sumobito
+              <span
+                className="brand-tagline"
+                aria-label="Sistem aduan dan harapan anti-bullying terpadu, SMK YPM 14 Sumobito"
+              >
+                <span className="tagline-track" aria-hidden="true">
+                  {[0, 1].map((i) => (
+                    <span className="tagline-seg" key={i}>
+                      Sistem aduan dan harapan anti-bullying terpadu · SMK YPM 14{" "}
+                      <span className="tagline-school">SUMOBITO</span> ·
+                    </span>
+                  ))}
+                </span>
               </span>
             </span>
           </Link>
