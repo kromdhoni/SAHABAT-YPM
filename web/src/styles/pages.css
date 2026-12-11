@@ -756,8 +756,8 @@
 .doc .toc a {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 6px 13px;
+  min-height: 44px;
+  padding: 8px 14px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-pill);
   font-size: var(--fs-micro);
@@ -842,7 +842,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 14px;
   border-radius: var(--r-pill);
   color: var(--ink-on-dark-2);
@@ -872,9 +872,10 @@
 
 .filters .input,
 .filters .select {
-  min-height: 44px;
+  min-height: 48px;
   flex: 1 1 180px;
-  font-size: var(--fs-small);
+  /* 16px mencegah auto-zoom browser Android saat fokus */
+  font-size: 1rem;
 }
 
 .filters .search {
@@ -1160,4 +1161,94 @@ hr.hairline {
   .vchart-labels span:nth-child(even) {
     visibility: hidden;
   }
+}
+
+/* ---------- Android/PWA: bilah aksi wizard menempel di bawah ---------- */
+@media (max-width: 720px) {
+  .wizard-page .step-panel {
+    padding-bottom: 112px;
+  }
+  .wizard-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 35;
+    margin: 0;
+    background: rgba(243, 247, 253, 0.92);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 24px rgba(10, 31, 68, 0.08);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .wizard-nav .btn {
+    min-height: 52px;
+  }
+}
+
+/* ---------- Banner pasang aplikasi (Android, beforeinstallprompt) ---------- */
+.install-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: var(--shadow-pop);
+  animation: rise var(--dur-3) var(--ease-out) both;
+}
+
+.install-bar img {
+  width: 46px;
+  height: 46px;
+  border-radius: 26%;
+  object-fit: cover;
+  flex: none;
+}
+
+.install-bar .txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.install-bar .txt b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--fs-small);
+  color: var(--ink);
+}
+
+.install-bar .txt span {
+  display: block;
+  font-size: var(--fs-micro);
+  color: var(--ink-2);
+  margin-top: 1px;
+}
+
+.install-bar .close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.install-bar .close:hover {
+  background: var(--blue-faint);
 }

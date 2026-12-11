@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { BarChart3, BookOpen, HeartHandshake, LayoutDashboard, LockKeyhole, Search, Send, Settings2, Siren } from "lucide-react";
 import { auth } from "../firebase";
-import { signOut } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 
 /** Logo resmi SAHABAT YPM (gambar upload pemilik) — dipakai di semua shell. */
 export function BrandMark({ size = 52 }: { size?: number }) {
@@ -147,6 +147,26 @@ export function AdminShell({
   role?: string;
   children: React.ReactNode;
 }) {
+  const nav = useNavigate();
+
+  // Sesi berakhir/hilang dari mana pun (termasuk tombol Keluar) -> ke halaman login.
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (u) => {
+      if (!u) nav("/admin/login", { replace: true });
+    });
+    return unsub;
+  }, [nav]);
+
+  async function handleSignOut() {
+    try {
+      await signOut(auth);
+    } catch {
+      /* tetap arahkan ke login walau signOut gagal di jaringan */
+    } finally {
+      nav("/admin/login", { replace: true });
+    }
+  }
+
   return (
     <>
       <div className="admin-topbar on-dark glass-on-dark">
@@ -163,9 +183,10 @@ export function AdminShell({
               {email}
             </span>
             <button
+              type="button"
               className="btn btn-on-dark"
               style={{ minHeight: 44 }}
-              onClick={() => signOut(auth)}
+              onClick={handleSignOut}
             >
               Keluar
             </button>

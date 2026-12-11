@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { Check, Share2 } from "lucide-react";
 import { PublicShell } from "../components/Layout";
 
 const TOPICS = [
@@ -12,6 +14,33 @@ const TOPICS = [
 ] as const;
 
 export default function EducationPage() {
+  const [copied, setCopied] = useState(false);
+
+  async function share() {
+    const url = window.location.href;
+    const payload = {
+      title: "SAHABAT YPM — Edukasi Anti-Bullying",
+      text: "Materi singkat mengenal perundungan dan cara saling melindungi di sekolah:",
+      url,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(payload);
+        return;
+      }
+      throw new Error("no-share");
+    } catch (e) {
+      if ((e as Error).name === "AbortError") return; // pengguna membatalkan dialog bagikan
+      try {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {
+        /* clipboard tidak tersedia */
+      }
+    }
+  }
+
   return (
     <PublicShell>
       <div className="wrap-narrow" style={{ paddingBottom: 24 }}>
@@ -21,6 +50,12 @@ export default function EducationPage() {
             Materi singkat untuk semua warga sekolah. Tidak ada yang salah dengan bertanya dan
             mencari bantuan.
           </p>
+          <div className="row mt-s3">
+            <button type="button" className="btn btn-secondary" onClick={share}>
+              {copied ? <Check size={16} aria-hidden="true" /> : <Share2 size={16} aria-hidden="true" />}
+              {copied ? "Tautan disalin" : "Bagikan materi ini"}
+            </button>
+          </div>
         </div>
 
         <section className="panel doc">

@@ -12,6 +12,9 @@ html {
 
 body {
   margin: 0;
+  /* Android/PWA: tanpa jeda 300ms & tanpa highlight bawaan browser */
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
@@ -31,7 +34,19 @@ textarea,
 select,
 button {
   font: inherit;
-  caret-color: var(--green);
+  caret-color: var(--blue);
+}
+
+/* Sentuhan responsif di semua elemen interaktif (Android Chrome) */
+body,
+a,
+button,
+input,
+select,
+textarea,
+label,
+[role="tab"] {
+  touch-action: manipulation;
 }
 
 h1,

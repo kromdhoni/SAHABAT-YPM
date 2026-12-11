@@ -5,6 +5,7 @@
   position: sticky;
   top: 0;
   z-index: 40;
+  padding-top: env(safe-area-inset-top);
   background: rgba(243, 247, 253, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
@@ -118,6 +119,8 @@
   .main-nav a,
   .main-nav button {
     padding: 8px 11px;
+    min-width: 44px;
+    justify-content: center;
   }
 }
 
@@ -256,6 +259,8 @@
   .main-nav a,
   .main-nav button {
     padding: 8px 11px;
+    min-width: 44px;
+    justify-content: center;
   }
 }
 
@@ -757,7 +762,7 @@ table.data tbody tr.rowlink:hover {
   margin-top: var(--s7);
   background: var(--forest);
   color: var(--ink-on-dark-2);
-  padding: var(--s6) 0 var(--s5);
+  padding: var(--s6) 0 calc(var(--s5) + env(safe-area-inset-bottom));
 }
 
 .site-footer .cols {

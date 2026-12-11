@@ -426,7 +426,17 @@ export default function SettingsPage() {
           <button className="btn btn-secondary" onClick={refreshSession}>
             <RefreshCw size={15} aria-hidden="true" /> Muat ulang sesi
           </button>
-          <button className="btn btn-danger" onClick={() => signOut(auth)}>
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={async () => {
+              try {
+                await signOut(auth);
+              } finally {
+                nav("/admin/login", { replace: true });
+              }
+            }}
+          >
             <LogOut size={15} aria-hidden="true" /> Keluar dari akun ini
           </button>
         </div>

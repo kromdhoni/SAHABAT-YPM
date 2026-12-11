@@ -139,6 +139,11 @@ export default function ReportPage() {
         contact: v.contact,
       });
       setCreated({ reportNumber: r.reportNumber, accessToken: r.accessToken });
+      try {
+        navigator.vibrate?.(20);
+      } catch {
+        /* perangkat tidak mendukung getaran */
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       setErr((e as Error).message);
@@ -151,7 +156,7 @@ export default function ReportPage() {
 
   return (
     <PublicShell>
-      <div className="wrap-narrow" style={{ paddingBottom: 24 }}>
+      <div className="wrap-narrow wizard-page" style={{ paddingBottom: 24 }}>
         <div className="page-head" style={{ padding: "var(--s5) 0 var(--s3)" }}>
           <h1>Ceritakan apa yang terjadi.</h1>
           <p className="lede">

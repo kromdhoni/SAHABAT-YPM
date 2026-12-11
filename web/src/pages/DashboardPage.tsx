@@ -211,6 +211,7 @@ export default function DashboardPage() {
           id="f-q"
           className="input search"
           type="search"
+          enterKeyHint="search"
           placeholder="Cari nomor laporan…"
           value={q}
           onChange={(e) => setQ(e.target.value)}

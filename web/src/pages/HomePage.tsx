@@ -11,6 +11,7 @@ import {
   Siren,
 } from "lucide-react";
 import { PublicShell } from "../components/Layout";
+import InstallPrompt from "../components/InstallPrompt";
 import { BULLYING_TYPE_HELP, BULLYING_TYPE_LABELS } from "../lib/labels";
 
 export default function HomePage() {
@@ -264,6 +265,7 @@ export default function HomePage() {
           </div>
         </section>
       </div>
+      <InstallPrompt />
     </PublicShell>
   );
 }

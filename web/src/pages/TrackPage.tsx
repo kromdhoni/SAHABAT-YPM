@@ -55,6 +55,9 @@ export default function TrackPage() {
               className="input mono"
               type="text"
               inputMode="text"
+              enterKeyHint="next"
+              autoCapitalize="none"
+              autoCorrect="off"
               autoComplete="off"
               spellCheck={false}
               value={num}
@@ -71,6 +74,9 @@ export default function TrackPage() {
             <input
               className="input mono"
               type="password"
+              enterKeyHint="go"
+              autoCapitalize="none"
+              autoCorrect="off"
               autoComplete="off"
               spellCheck={false}
               value={code}
