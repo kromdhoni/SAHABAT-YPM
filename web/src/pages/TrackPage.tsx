@@ -1,33 +1,16 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
-import { KeyRound, LockKeyhole, MessageSquareLock, Search, Send, ShieldQuestion } from "lucide-react";
+import { LockKeyhole, MessageSquareLock, Search, Send, ShieldQuestion } from "lucide-react";
 import { PublicShell } from "../components/Layout";
 import { StatusBadge } from "../components/Badges";
-import { api } from "../api";
-import { STATUS_FLOW, formatDate } from "../lib/labels";
-
-interface TrackMessage {
-  message: string;
-  senderType?: string;
-  createdAt: string | null;
-}
-
-interface TrackResult {
-  reportNumber: string;
-  status: string;
-  statusLabel: string;
-  publicMessage: string;
-  messages: TrackMessage[];
-}
-
-const LINEAR_STEPS = STATUS_FLOW.filter((s) => s !== "NEED_INFO");
+import { trackReport, sendReportMessage, formatDate } from "../services/firestore";
 
 export default function TrackPage() {
   const location = useLocation();
   const prefilledNum = (location.state as { num?: string } | null)?.num ?? "";
   const [num, setNum] = useState(prefilledNum);
   const [code, setCode] = useState("");
-  const [data, setData] = useState<TrackResult | null>(null);
+  const [data, setData] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -35,10 +18,8 @@ export default function TrackPage() {
     setBusy(true);
     setErr("");
     try {
-      const r = await api<TrackResult>("/public/track", {
-        method: "POST",
-        body: JSON.stringify({ reportNumber: num.trim(), accessCode: code.trim() }),
-      });
+      const r = await trackReport(num.trim(), code.trim());
+      if (!r) throw new Error("Laporan tidak ditemukan atau kode akses tidak sesuai.");
       setData(r);
     } catch (e) {
       setData(null);
@@ -127,7 +108,7 @@ function TrackResultView({
   num,
   code,
 }: {
-  data: TrackResult;
+  data: any;
   onSent: () => void;
   num: string;
   code: string;
@@ -136,17 +117,16 @@ function TrackResultView({
   const [sending, setSending] = useState(false);
   const [sendErr, setSendErr] = useState("");
 
-  const linearIdx = LINEAR_STEPS.indexOf(data.status as (typeof LINEAR_STEPS)[number]);
+  const LINEAR_STEPS = ["NEW", "TRIAGE", "NEED_INFO", "VERIFICATION", "ACTION", "FOLLOW_UP", "RESOLVED", "CLOSED"];
+  const linearIdx = LINEAR_STEPS.indexOf(data.status);
   const doneCount = data.status === "CLOSED" ? LINEAR_STEPS.length : linearIdx === -1 ? 1 : linearIdx + 1;
 
   async function send() {
     setSending(true);
     setSendErr("");
     try {
-      await api("/public/messages", {
-        method: "POST",
-        body: JSON.stringify({ reportNumber: num.trim(), accessCode: code.trim(), message: msg.trim() }),
-      });
+      const ok = await sendReportMessage(num.trim(), code.trim(), msg.trim());
+      if (!ok) throw new Error("Gagal mengirim pesan.");
       setMsg("");
       onSent();
     } catch (e) {
@@ -199,7 +179,7 @@ function TrackResultView({
           </p>
         ) : (
           <div className="thread">
-            {data.messages.map((m, i) => {
+            {data.messages.map((m: any, i: number) => {
               const mine = m.senderType === "REPORTER";
               return (
                 <div key={i} className={`msg ${mine ? "msg-me" : "msg-staff"}`}>
@@ -241,7 +221,7 @@ function TrackResultView({
           {sending ? "Mengirim…" : "Kirim pesan"} <Send size={16} aria-hidden="true" />
         </button>
         <p className="hint" style={{ marginTop: "var(--s2)" }}>
-          <KeyRound size={13} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", marginRight: 5 }} />
+          <LockKeyhole size={13} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", marginRight: 5 }} />
           Percakapan ini terlindungi kode aksesmu dan hanya dapat dibaca petugas berwenang.
         </p>
       </div>

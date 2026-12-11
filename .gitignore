@@ -28,6 +28,9 @@ web/.env.production.local
 .DS_Store
 Thumbs.db
 
+# Firebase CLI cache
+.firebase/
+
 # Misc
 SAHABAT_YPM_MVP_Source_v1.0.zip
 *.zip

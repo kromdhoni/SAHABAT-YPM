@@ -1,10 +1,83 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Semua data kasus hanya dapat diakses oleh Admin SDK di Cloud Functions.
-    // Browser siswa dan dashboard tidak memiliki akses langsung ke dokumen.
-    match /{document=**} {
-      allow read, write: if false;
+
+    // ---------- Helper ----------
+    function isStaff() {
+      return request.auth != null
+        && request.auth.token.active == true
+        && request.auth.token.role in ['SUPER_ADMIN', 'HEADMASTER', 'COORDINATOR', 'OFFICER', 'COUNSELOR', 'AUDITOR'];
+    }
+
+    function isStatusChanger() {
+      return isStaff() && request.auth.token.role in ['SUPER_ADMIN', 'COORDINATOR', 'OFFICER'];
+    }
+
+    function canViewPrivate() {
+      return isStaff() && request.auth.token.role in ['SUPER_ADMIN', 'COORDINATOR', 'COUNSELOR'];
+    }
+
+    function canSendMessages() {
+      return isStaff() && request.auth.token.role in ['SUPER_ADMIN', 'COORDINATOR', 'OFFICER', 'COUNSELOR'];
+    }
+
+    // ---------- reports: create publik, read hanya staff ----------
+    match /reports/{reportId} {
+      allow create: if request.auth == null
+        && request.resource.data.reportNumber is string
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 15;
+
+      allow read: if isStaff();
+      allow update: if isStatusChanger();
+      allow delete: if false;
+    }
+
+    // ---------- report_access: publik read/write (ID = reportNumber, entropi tinggi) ----------
+    match /report_access/{reportNumber} {
+      allow create: if request.auth == null
+        && request.resource.data.accessToken is string
+        && request.resource.data.accessToken.size() > 0;
+
+      allow read: if true;
+
+      allow update: if isStaff();
+      allow delete: if false;
+    }
+
+    // ---------- messages subcollection (di bawah report_access) ----------
+    match /report_access/{reportNumber}/messages/{messageId} {
+      allow create: if request.auth == null
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 2;
+
+      allow read: if true;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // ---------- report_private: hanya staff dengan peran khusus ----------
+    match /report_private/{reportId} {
+      allow create: if request.auth == null;
+      allow read: if canViewPrivate();
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // ---------- case_notes: hanya staff ----------
+    match /case_notes/{noteId} {
+      allow create: if isStaff();
+      allow read: if isStaff();
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // ---------- audit_logs: create publik/staff, read admin+auditor ----------
+    match /audit_logs/{logId} {
+      allow create: if request.auth == null || isStaff();
+      allow read: if isStaff() && request.auth.token.role in ['SUPER_ADMIN', 'HEADMASTER', 'AUDITOR'];
+      allow update: if false;
+      allow delete: if false;
     }
   }
 }

@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   CircleAlert,
-  Eye,
   Info,
   LockKeyhole,
   MessageSquareLock,
@@ -14,15 +13,20 @@ import {
 } from "lucide-react";
 import { AdminShell } from "../components/Layout";
 import { PriorityBadge, StatusBadge } from "../components/Badges";
-import { api } from "../api";
+import {
+  getAdminReportDetail,
+  updateReportStatus,
+  sendAdminMessage,
+  getPrivateIdentity,
+  addCaseNote,
+  formatDate,
+} from "../services/firestore";
 import { auth } from "../firebase";
 import {
   BULLYING_TYPE_LABELS,
   LOCATION_LABELS,
   REPORT_TYPE_LABELS,
   STATUS_LABELS,
-  formatDate,
-  statusLabel,
 } from "../lib/labels";
 import {
   CAN_CHANGE_STATUS,
@@ -33,62 +37,22 @@ import {
   type Staff,
 } from "../lib/staff";
 
-interface DetailMessage {
-  message: string;
-  senderType: string;
-  visibility: string;
-  createdAt: string | null;
-}
-
-interface DetailNote {
-  description: string;
-  createdByLabel?: string | null;
-  createdAt: string | null;
-}
-
-interface Detail {
-  report: {
-    id: string;
-    reportNumber: string;
-    reportType?: string;
-    bullyingTypes?: string[];
-    incidentDate?: string | null;
-    incidentTime?: string | null;
-    location?: string | null;
-    locationDetail?: string | null;
-    description: string;
-    isOngoing?: boolean;
-    involved?: string | null;
-    priority?: string | null;
-    status: string;
-    publicMessage?: string | null;
-    identityProvided?: boolean;
-    createdAt: string | null;
-    updatedAt?: string | null;
-  };
-  messages: DetailMessage[];
-  notes: DetailNote[];
-}
-
-interface PrivateIdentity {
-  reporterName?: string;
-  studentClass?: string | null;
-  contact?: string | null;
-  consentRecordedAt?: string | null;
-}
-
 const TABS = ["Kejadian", "Komunikasi", "Identitas sukarela", "Catatan internal", "Tindak lanjut"] as const;
 
 export default function ReportDetailPage() {
   const { id } = useParams();
   const nav = useNavigate();
   const [staff, setStaff] = useState<Staff | null>(null);
-  const [detail, setDetail] = useState<Detail | null>(null);
+  const [detail, setDetail] = useState<any>(null);
   const [err, setErr] = useState("");
   const [tab, setTab] = useState<(typeof TABS)[number]>("Kejadian");
   const tablistRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!id) {
+      setErr("ID laporan tidak valid.");
+      return;
+    }
     currentStaff().then((s) => {
       if (!s) {
         nav("/admin/login", { replace: true });
@@ -98,10 +62,7 @@ export default function ReportDetailPage() {
     });
     void (async () => {
       try {
-        const token = await auth.currentUser?.getIdToken();
-        const d = await api<Detail>(`/admin/reports/${id}`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
+        const d = await getAdminReportDetail(id);
         setDetail(d);
       } catch (e) {
         setErr((e as Error).message);
@@ -140,18 +101,17 @@ export default function ReportDetailPage() {
             <div className="row row-between" style={{ alignItems: "flex-start" }}>
               <div>
                 <h1 className="mono" style={{ fontSize: "1.5rem", letterSpacing: "0.02em" }}>
-                  {detail.report.reportNumber}
+                  {detail.reportNumber}
                 </h1>
                 <div className="row" style={{ marginTop: 12 }}>
-                  <StatusBadge status={detail.report.status} />
-                  <PriorityBadge priority={detail.report.priority} />
-                  {detail.report.isOngoing && (
+                  <StatusBadge status={detail.status} />
+                  <PriorityBadge priority={detail.priority} />
+                  {detail.isOngoing && (
                     <span className="badge badge-burgundy">Masih berlangsung</span>
                   )}
                 </div>
                 <p className="micro ink-3" style={{ marginTop: 10 }}>
-                  Masuk {formatDate(detail.report.createdAt)} · diperbarui{" "}
-                  {formatDate(detail.report.updatedAt)}
+                  Masuk {formatDate(detail.createdAt)} · diperbarui {formatDate(detail.updatedAt)}
                 </p>
               </div>
             </div>
@@ -208,12 +168,12 @@ function StatusEditor({
   staff,
   onUpdated,
 }: {
-  detail: Detail;
+  detail: any;
   staff: Staff | null;
-  onUpdated: (d: Detail) => void;
+  onUpdated: (d: any) => void;
 }) {
-  const [status, setStatus] = useState(detail.report.status);
-  const [publicMessage, setPublicMessage] = useState(detail.report.publicMessage ?? "");
+  const [status, setStatus] = useState(detail.status);
+  const [publicMessage, setPublicMessage] = useState(detail.publicMessage ?? "");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [ok, setOk] = useState(false);
@@ -225,17 +185,9 @@ function StatusEditor({
     setErr("");
     setOk(false);
     try {
-      const token = await auth.currentUser?.getIdToken();
-      await api(`/admin/reports/${detail.report.id}/status`, {
-        method: "PATCH",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: JSON.stringify({ status, publicMessage: publicMessage.trim() || null }),
-      });
+      await updateReportStatus(detail.id, status, publicMessage.trim() || null);
       setOk(true);
-      onUpdated({
-        ...detail,
-        report: { ...detail.report, status, publicMessage: publicMessage.trim() || null },
-      });
+      onUpdated({ ...detail, status, publicMessage: publicMessage.trim() || null });
       setTimeout(() => setOk(false), 2500);
     } catch (e) {
       setErr((e as Error).message);
@@ -302,43 +254,48 @@ function StatusEditor({
   );
 }
 
-function IncidentTab({ detail }: { detail: Detail }) {
-  const r = detail.report;
+function IncidentTab({ detail }: { detail: any }) {
   return (
     <div className="panel" style={{ padding: "var(--s4)" }}>
       <dl className="kv" style={{ marginTop: 0 }}>
         <div>
           <dt>Jenis pelapor</dt>
-          <dd>{r.reportType ? REPORT_TYPE_LABELS[r.reportType] ?? r.reportType : "—"}</dd>
+          <dd>{detail.reportType ? REPORT_TYPE_LABELS[detail.reportType] ?? detail.reportType : "—"}</dd>
         </div>
         <div>
           <dt>Kategori kejadian</dt>
-          <dd>{(r.bullyingTypes ?? []).map((t) => BULLYING_TYPE_LABELS[t] ?? t).join(", ") || "—"}</dd>
+          <dd>
+            {(detail.bullyingTypes ?? [])
+              .map((t: string) => BULLYING_TYPE_LABELS[t] ?? t)
+              .join(", ") || "—"}
+          </dd>
         </div>
         <div>
           <dt>Waktu kejadian</dt>
           <dd>
-            {r.incidentDate || "tidak diisi"}
-            {r.incidentTime ? ` · ${r.incidentTime}` : ""}
+            {detail.incidentDate || "tidak diisi"}
+            {detail.incidentTime ? ` · ${detail.incidentTime}` : ""}
           </dd>
         </div>
         <div>
           <dt>Lokasi</dt>
           <dd>
-            {r.location ? LOCATION_LABELS[r.location] ?? r.location : "—"}
-            {r.locationDetail ? ` — ${r.locationDetail}` : ""}
+            {detail.location ? LOCATION_LABELS[detail.location] ?? detail.location : "—"}
+            {detail.locationDetail ? ` — ${detail.locationDetail}` : ""}
           </dd>
         </div>
         <div>
           <dt>Masih berlangsung</dt>
-          <dd>{r.isOngoing ? "Ya" : "Tidak / tidak diketahui"}</dd>
+          <dd>{detail.isOngoing ? "Ya" : "Tidak / tidak diketahui"}</dd>
         </div>
         <div>
           <dt>Pihak terkait</dt>
-          <dd>{r.involved?.trim() || "Tidak diisi pelapor"}</dd>
+          <dd>{detail.involved?.trim() || "Tidak diisi pelapor"}</dd>
         </div>
       </dl>
-      <h3 style={{ fontSize: "var(--fs-h3)", margin: "var(--s4) 0 var(--s2)" }}>Kronologi dari pelapor</h3>
+      <h3 style={{ fontSize: "var(--fs-h3)", margin: "var(--s4) 0 var(--s2)" }}>
+        Kronologi dari pelapor
+      </h3>
       <p
         style={{
           background: "var(--green-faint)",
@@ -351,7 +308,7 @@ function IncidentTab({ detail }: { detail: Detail }) {
           color: "var(--ink)",
         }}
       >
-        {r.description}
+        {detail.description}
       </p>
       <p className="micro ink-3" style={{ marginTop: "var(--s2)" }}>
         Kronologi asli tidak boleh diubah. Koreksi dan hasil pemeriksaan ditulis sebagai catatan
@@ -361,7 +318,7 @@ function IncidentTab({ detail }: { detail: Detail }) {
   );
 }
 
-function CommsTab({ detail, staff }: { detail: Detail; staff: Staff | null }) {
+function CommsTab({ detail, staff }: { detail: any; staff: Staff | null }) {
   const [msg, setMsg] = useState("");
   const [visibility, setVisibility] = useState<"REPORTER_VISIBLE" | "INTERNAL_ONLY">("REPORTER_VISIBLE");
   const [busy, setBusy] = useState(false);
@@ -372,13 +329,9 @@ function CommsTab({ detail, staff }: { detail: Detail; staff: Staff | null }) {
     setBusy(true);
     setErr("");
     try {
-      const token = await auth.currentUser?.getIdToken();
-      await api(`/admin/reports/${detail.report.id}/messages`, {
-        method: "POST",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: JSON.stringify({ message: msg.trim(), visibility }),
-      });
+      await sendAdminMessage(detail.id, msg.trim(), visibility);
       setMsg("");
+      const d = await getAdminReportDetail(detail.id);
       window.location.reload();
     } catch (e) {
       setErr((e as Error).message);
@@ -403,7 +356,7 @@ function CommsTab({ detail, staff }: { detail: Detail; staff: Staff | null }) {
         </p>
       ) : (
         <div className="thread">
-          {detail.messages.map((m, i) => {
+          {detail.messages.map((m: any, i: number) => {
             const internal = m.visibility === "INTERNAL_ONLY";
             const mine = m.senderType === "REPORTER";
             return (
@@ -458,8 +411,8 @@ function CommsTab({ detail, staff }: { detail: Detail; staff: Staff | null }) {
   );
 }
 
-function IdentityTab({ detail, staff }: { detail: Detail; staff: Staff | null }) {
-  const [identity, setIdentity] = useState<PrivateIdentity | null>(null);
+function IdentityTab({ detail, staff }: { detail: any; staff: Staff | null }) {
+  const [identity, setIdentity] = useState<any>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const allowed = !!staff && CAN_VIEW_PRIVATE.includes(staff.role);
@@ -468,11 +421,8 @@ function IdentityTab({ detail, staff }: { detail: Detail; staff: Staff | null })
     setBusy(true);
     setErr("");
     try {
-      const token = await auth.currentUser?.getIdToken();
-      const r = await api<{ identity: PrivateIdentity | null }>(`/admin/reports/${detail.report.id}/private`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      setIdentity(r.identity);
+      const r = await getPrivateIdentity(detail.id);
+      setIdentity(r);
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -480,11 +430,11 @@ function IdentityTab({ detail, staff }: { detail: Detail; staff: Staff | null })
     }
   }
 
-  if (!detail.report.identityProvided) {
+  if (!detail.identityProvided) {
     return (
       <div className="panel" style={{ padding: "var(--s4)" }}>
         <div className="soon" style={{ marginTop: 0 }}>
-          <Eye size={18} aria-hidden="true" />
+          <LockKeyhole size={18} aria-hidden="true" />
           <span>
             Pelapor memilih <strong>anonim sepenuhnya</strong>. Tidak ada dokumen identitas pada
             laporan ini — dan itu tidak akan pernah diminta.
@@ -543,7 +493,7 @@ function IdentityTab({ detail, staff }: { detail: Detail; staff: Staff | null })
   );
 }
 
-function NotesTab({ detail, onUpdated }: { detail: Detail; onUpdated: (d: Detail) => void }) {
+function NotesTab({ detail, onUpdated }: { detail: any; onUpdated: (d: any) => void }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -552,17 +502,10 @@ function NotesTab({ detail, onUpdated }: { detail: Detail; onUpdated: (d: Detail
     setBusy(true);
     setErr("");
     try {
-      const token = await auth.currentUser?.getIdToken();
-      await api(`/admin/reports/${detail.report.id}/notes`, {
-        method: "POST",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: JSON.stringify({ description: note.trim() }),
-      });
-      setNote("");
-      const d = await api<Detail>(`/admin/reports/${detail.report.id}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      await addCaseNote(detail.id, note.trim());
+      const d = await getAdminReportDetail(detail.id);
       onUpdated(d);
+      setNote("");
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -586,7 +529,7 @@ function NotesTab({ detail, onUpdated }: { detail: Detail; onUpdated: (d: Detail
         </p>
       ) : (
         <div style={{ marginTop: "var(--s3)" }}>
-          {detail.notes.map((n, i) => (
+          {detail.notes.map((n: any, i: number) => (
             <div className="note-item" key={i}>
               <div className="meta">
                 {formatDate(n.createdAt)}

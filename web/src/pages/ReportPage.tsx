@@ -18,7 +18,7 @@ import {
   UserRoundX,
 } from "lucide-react";
 import { PublicShell } from "../components/Layout";
-import { api } from "../api";
+import { createReport } from "../services/firestore";
 import {
   BULLYING_TYPE_HELP,
   BULLYING_TYPE_LABELS,
@@ -75,7 +75,7 @@ const initialState: FormState = {
 
 interface Created {
   reportNumber: string;
-  accessCode: string;
+  accessToken: string;
 }
 
 export default function ReportPage() {
@@ -122,25 +122,23 @@ export default function ReportPage() {
     setBusy(true);
     setErr("");
     try {
-      const r = await api<Created>("/public/reports", {
-        method: "POST",
-        body: JSON.stringify({
-          reportType: v.reportType,
-          types: v.types,
-          date: v.date,
-          time: v.time,
-          location: v.location,
-          detail: v.detail,
-          description: v.description,
-          ongoing: v.ongoing,
-          involved: v.involvedUnknown ? "" : v.involved,
-          identity: v.identity === "VOLUNTARY",
-          name: v.name,
-          className: v.className,
-          contact: v.contact,
-        }),
+      const r = await createReport({
+        reportType: v.reportType ?? "",
+        types: v.types,
+        date: v.date || null,
+        time: v.time || null,
+        location: v.location,
+        locationDetail: v.detail,
+        description: v.description,
+        ongoing: v.ongoing,
+        involved: v.involvedUnknown ? "" : v.involved,
+        involvedUnknown: v.involvedUnknown,
+        identity: v.identity,
+        name: v.name,
+        className: v.className,
+        contact: v.contact,
       });
-      setCreated(r);
+      setCreated({ reportNumber: r.reportNumber, accessToken: r.accessToken });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       setErr((e as Error).message);
@@ -653,7 +651,7 @@ function Receipt({ created }: { created: Created }) {
             <label htmlFor="kode">Kode akses rahasia</label>
             <div className={`code-value ${revealed ? "revealed" : ""}`}>
               <span className={revealed ? "" : "hidden-code"} aria-hidden={!revealed}>
-                {revealed ? created.accessCode : "•".repeat(Math.min(created.accessCode.length, 22))}
+                {revealed ? created.accessToken : "•".repeat(Math.min(created.accessToken.length, 22))}
               </span>
               <button
                 className="btn btn-ghost"
@@ -669,7 +667,7 @@ function Receipt({ created }: { created: Created }) {
               <button
                 className="btn btn-secondary"
                 style={{ minHeight: 44 }}
-                onClick={() => copy(created.accessCode, "code")}
+                onClick={() => copy(created.accessToken, "code")}
                 disabled={!revealed}
               >
                 {copied === "code" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}

@@ -3,28 +3,17 @@ import { useNavigate } from "react-router-dom";
 import { CircleAlert, Inbox, Search } from "lucide-react";
 import { AdminShell } from "../components/Layout";
 import { PriorityBadge, StatusBadge } from "../components/Badges";
-import { api } from "../api";
+import { getAdminReports, formatDate, statusLabel } from "../services/firestore";
 import {
   BULLYING_TYPE_LABELS,
   LOCATION_LABELS,
   PRIORITY_LABELS,
   REPORT_TYPE_LABELS,
   STATUS_LABELS,
-  formatDate,
-  statusLabel,
 } from "../lib/labels";
 import { ROLE_LABELS, currentStaff, type Staff } from "../lib/staff";
 
-interface Row {
-  id: string;
-  reportNumber: string;
-  priority?: string | null;
-  status: string;
-  createdAt: string | null;
-  bullyingTypes?: string[];
-  reportType?: string | null;
-  location?: string | null;
-}
+type Row = Awaited<ReturnType<typeof getAdminReports>>[number];
 
 const ACTIVE_STATUSES = ["TRIAGE", "NEED_INFO", "VERIFICATION", "ACTION", "FOLLOW_UP"];
 
@@ -55,11 +44,8 @@ export default function DashboardPage() {
     setBusy(true);
     setErr("");
     try {
-      const token = await (await import("../firebase")).auth.currentUser?.getIdToken();
-      const r = await api<{ reports: Row[] }>("/admin/reports", {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      setRows(r.reports);
+      const r = await getAdminReports();
+      setRows(r);
     } catch (e) {
       setErr((e as Error).message);
     } finally {

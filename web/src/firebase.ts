@@ -1,5 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 
 const config = {
@@ -10,6 +11,7 @@ const config = {
 };
 export const app = initializeApp(config);
 export const auth = getAuth(app);
+export const db = getFirestore(app);
 
 const siteKey = import.meta.env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY;
 if (siteKey && typeof window !== "undefined") {
