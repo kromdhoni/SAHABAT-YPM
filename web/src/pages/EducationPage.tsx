@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Share2 } from "lucide-react";
 import { PublicShell } from "../components/Layout";
+import InfographicGallery from "../components/InfographicGallery";
 
 const TOPICS = [
   ["#apa-itu", "Apa itu perundungan"],
@@ -58,7 +59,9 @@ export default function EducationPage() {
           </div>
         </div>
 
-        <section className="panel doc">
+        <InfographicGallery flush />
+
+        <section className="panel doc" style={{ marginTop: "var(--s5)" }}>
           <p className="toc-title">Daftar isi</p>
           <nav className="toc" aria-label="Daftar isi edukasi">
             {TOPICS.map(([href, label]) => (

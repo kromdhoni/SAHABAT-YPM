@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { PublicShell } from "../components/Layout";
 import InstallPrompt from "../components/InstallPrompt";
+import InfographicGallery from "../components/InfographicGallery";
 import { BULLYING_TYPE_HELP, BULLYING_TYPE_LABELS } from "../lib/labels";
 
 export default function HomePage() {
@@ -264,6 +265,9 @@ export default function HomePage() {
             </Link>
           </div>
         </section>
+
+        {/* Media infografis — tepat di atas footer */}
+        <InfographicGallery />
       </div>
       <InstallPrompt />
     </PublicShell>

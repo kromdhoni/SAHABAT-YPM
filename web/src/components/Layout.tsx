@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { BarChart3, BookOpen, HeartHandshake, LayoutDashboard, LockKeyhole, Search, Send, Settings2, Siren } from "lucide-react";
+import { BarChart3, BookOpen, HeartHandshake, Images, LayoutDashboard, LockKeyhole, Search, Send, Settings2, Siren } from "lucide-react";
 import { auth } from "../firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 
@@ -116,6 +116,12 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
                   <Link to="/edukasi">
                     <BookOpen size={14} aria-hidden="true" style={{ marginRight: 7 }} />
                     Edukasi anti-bullying
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/edukasi#media">
+                    <Images size={14} aria-hidden="true" style={{ marginRight: 7 }} />
+                    Media infografis
                   </Link>
                 </li>
               </ul>
